@@ -94,6 +94,7 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/sounds/
     - assets/exercises/movements/
     - assets/exercises/movements/cardio_001/
     - assets/exercises/movements/cardio_002/

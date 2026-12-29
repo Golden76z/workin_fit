@@ -6,8 +6,10 @@ import 'package:circular_countdown_timer/circular_countdown_timer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:workin_fit/core/theme/app_dimensions.dart';
 import 'package:workin_fit/core/theme/colors.dart';
+import 'package:workin_fit/core/utils/workout_cue_player.dart';
 import 'package:workin_fit/l10n/app_localizations.dart';
 import 'package:workin_fit/models/exercise.dart';
 import 'package:workin_fit/models/exercise_localization_helper.dart';
@@ -47,6 +49,7 @@ class WorkoutExecutionScreen extends ConsumerStatefulWidget {
 class _WorkoutExecutionScreenState extends ConsumerState<WorkoutExecutionScreen>
     with WidgetsBindingObserver {
   final CountDownController _timerController = CountDownController();
+  final WorkoutCuePlayer _cuePlayer = WorkoutCuePlayer();
   static const SystemUiOverlayStyle _transparentSystemOverlay =
       SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
@@ -157,12 +160,25 @@ class _WorkoutExecutionScreenState extends ConsumerState<WorkoutExecutionScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    unawaited(_keepScreenOn(true));
+  }
+
+  /// The timer pauses when the app leaves the foreground, so the screen must
+  /// not lock by itself in the middle of a workout.
+  Future<void> _keepScreenOn(bool enable) async {
+    try {
+      await WakelockPlus.toggle(enable: enable);
+    } catch (_) {
+      // Unsupported platform: the workout still works without it.
+    }
   }
 
   @override
   void dispose() {
     _setStopwatch.stop();
     WidgetsBinding.instance.removeObserver(this);
+    unawaited(_keepScreenOn(false));
+    unawaited(_cuePlayer.dispose());
     super.dispose();
   }
 
@@ -748,7 +764,7 @@ class _WorkoutExecutionScreenState extends ConsumerState<WorkoutExecutionScreen>
 
     // Don't sound when a set's count-up target is reached — the set is not done yet.
     if (_phase != _WorkoutPhase.setActive) {
-      SystemSound.play(SystemSoundType.alert);
+      unawaited(_cuePlayer.play());
     }
 
     switch (_phase) {
@@ -828,7 +844,7 @@ class _WorkoutExecutionScreenState extends ConsumerState<WorkoutExecutionScreen>
         .putIfAbsent(_currentExerciseIndex, () => <int>[])
         .add(elapsedSeconds);
 
-    SystemSound.play(SystemSoundType.alert);
+    unawaited(_cuePlayer.play());
 
     final List<int?> completedSets = _completedSetsRepsPerExercise.putIfAbsent(
       _currentExerciseIndex,
@@ -852,7 +868,7 @@ class _WorkoutExecutionScreenState extends ConsumerState<WorkoutExecutionScreen>
 
   void _onTabataIntervalCompleted(TabataConfig workout) {
     if (!mounted) return;
-    SystemSound.play(SystemSoundType.alert);
+    unawaited(_cuePlayer.play());
 
     if (_tabataIsWork) {
       // Work interval done → start rest interval for this round
