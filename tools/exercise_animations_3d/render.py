@@ -60,7 +60,7 @@ EX2=dict( # fonction, camera, N, type : pp aller-retour | alt gauche puis droite
  legs_021=(poses.sumo,((4.1,2.2,1.40),(-.03,0,.91),41),20,'pp'),
  legs_002=(poses.jsquat,((3.3,3.0,1.40),(-.03,0,1.02),35.5),30,'cyc'),
  legs_009=(poses.sidelunge,((4.6,1.1,1.40),(-.05,0,.90),39),16,'alt'),
- legs_013=(poses.bridge1,((1.95,3.4,1.15),(-.12,0,.36),50),15,'alt'),
+ legs_013=(poses.bridge1,((1.95,3.4,1.15),(-.12,0,.36),50),20,'alt'),
  core_013=(poses.pjack,((2.0,3.5,1.35),(-.12,0,.28),53),10,'pp'),
  cardio_002=(poses.hiknees,((3.7,2.7,1.35),(0,0,.96),41),13,'pp'),
  core_002=(poses.sideplank,((1.55,3.7,1.15),(-.13,0,.60),44),14,'pp'),
@@ -70,7 +70,16 @@ EX2=dict( # fonction, camera, N, type : pp aller-retour | alt gauche puis droite
  core_018=(poses.dog,((1.9,3.6,1.15),(-.10,0,.47),48),22,'pp'),
  core_020=(poses.updown,((2.0,3.5,1.10),(-.10,0,.30),54),36,'cyc'),
  push_006=(poses.pike,((1.9,3.6,1.15),(-.10,0,.49),48),20,'pp'),
- pull_013=(poses.onerow,((-2.5,3.75,1.7),(-.13,0,.93),41),18,'alt'),
+ pull_013=(poses.onerow,((-2.5,3.75,1.7),(-.13,0,.93),41),24,'alt'),
+ pull_011=(poses.isohold,((4.0,2.7,1.45),(-.06,0,1.10),34),18,'cyc'),
+ pull_017=(poses.negative,((4.0,2.7,1.45),(-.06,0,1.06),33),46,'cyc'),
+ pull_016=(poses.ausrow,((1.9,3.7,1.15),(.03,0,.44),50),22,'pp'),
+ pull_019=(poses.widerow,((2.5,3.3,1.35),(.03,0,.44),49),22,'pp'),
+ pull_020=(poses.closerow,((1.9,3.7,1.15),(.03,0,.44),50),22,'pp'),
+ pull_018=(poses.revfly,((3.2,1.9,1.45),(-.10,0,.12),50),14,'pp'),
+ pull_014=(poses.towelrow,((-2.5,3.75,1.7),(-.13,0,.93),41),22,'pp'),
+ push_019=(poses.hspu,((-3.5,2.9,1.30),(.0,0,1.09),34),20,'pp'),
+ push_020=(poses.divebomb,((1.9,3.6,1.15),(-.08,0,.46),48),26,'pp'),
  cardio_011=(poses.fastfeet,((3.9,2.4,1.35),(-.02,0,.86),41),6,'half'),
  core_017=(poses.lsit,((2.3,3.3,1.20),(.14,0,.48),47),18,'pp'),
  legs_024=(poses.jtuck,((3.3,3.0,1.40),(-.03,0,1.08),32.5),42,'cyc'),
@@ -205,10 +214,18 @@ def build(ex,res,spp):
     def box(cn,sz,m,bev=.008):
         bpy.ops.mesh.primitive_cube_add(size=1,location=cn); o=bpy.context.object; o.scale=sz; bpy.ops.object.transform_apply(location=False,scale=True)
         bv=o.modifiers.new('b','BEVEL'); bv.width=bev; bv.segments=4; o.data.materials.append(m); o.data.shade_smooth(); return o
-    if ex in('push_016','pull_006','pull_007','core_017','push_008','core_001','legs_012','core_007','core_008','push_001','core_004','pull_001','core_002','core_003','core_009','core_012','core_018','core_020','push_006','push_005','push_009','push_011','legs_013','core_013','core_005','core_006','core_011','push_012','core_010','core_019','pull_003','pull_004','push_010','push_017','core_016','pull_009'): box((-.13,0,-.0065),((1.95 if ex not in EX2 else 2.15),(1.12 if ex in('push_005','push_009') else .78),.012),mat('Tapis',lin('4A3C8C'),.85)[0],.005)
+    if ex in('pull_018','push_020','pull_016','pull_019','pull_020','push_016','pull_006','pull_007','core_017','push_008','core_001','legs_012','core_007','core_008','push_001','core_004','pull_001','core_002','core_003','core_009','core_012','core_018','core_020','push_006','push_005','push_009','push_011','legs_013','core_013','core_005','core_006','core_011','push_012','core_010','core_019','pull_003','pull_004','push_010','push_017','core_016','pull_009'): box((-.13,0,-.0065),((1.95 if ex not in EX2 else 2.15),(1.12 if ex in('push_005','push_009') else .78),.012),mat('Tapis',lin('4A3C8C'),.85)[0],.005)
     if ex in('push_002','legs_020'):
         h,x0,dx=(.42,.40,.42) if ex=='push_002' else(poses.BOX,.215,.46); bm=mat('Caisse',lin('6F679A'),.6)[0]
         box((x0,0,h-.03),(dx,.80,.06),mat('Assise',lin('8F88B8'),.6)[0],.016); box((x0,0,(h-.06)/2),(dx-.05,.74,h-.06),bm,.012)
+    if ex in('pull_011','pull_017','pull_016','pull_019','pull_020'):
+        z,x,y=(poses.BAR,0,.70) if ex in('pull_011','pull_017') else (poses.RBAR[2],poses.RBAR[0],.66); bm=mat('Barre',lin('B9B2DA'),.35)[0]; pm=mat('Montant',lin('6F679A'),.6)[0]
+        bpy.ops.mesh.primitive_cylinder_add(radius=.016,depth=2*y,vertices=32,location=(x,0,z),rotation=(np.pi/2,0,0)); o=bpy.context.object; o.data.materials.append(bm); o.data.shade_smooth()
+        for sg in(-1,1): box((x,sg*y,(z+.03)/2),(.05,.05,z+.03),pm); box((x,sg*y,.015),(.46,.07,.03),pm)
+    if ex=='pull_017': box((.125,0,poses.BOXN-.03),(.40,.56,.06),mat('Assise',lin('8F88B8'),.6)[0],.016); box((.125,0,(poses.BOXN-.06)/2),(.35,.50,poses.BOXN-.06),mat('Caisse',lin('6F679A'),.6)[0],.012)
+    if ex=='push_019':
+        for y in(-.285,.285): box((.030,y,poses.HSH/2),(.25,.15,poses.HSH),mat('Appui',lin('8F88B8'),.6)[0],.014)
+        box((poses.WH+.025,0,1.15),(.05,1.5,2.3),mat('Mur',lin('4B4275'),.8)[0],.012)
     if ex=='pull_001':
         wd=mat('Table',lin('8F88B8'),.55)[0]; box((.03,0,.79),(.86,1.10,.036),wd,.010)
         for x in(-.30,.40):
@@ -228,10 +245,10 @@ def build(ex,res,spp):
             o=box((k*gap,0,.0),(.022,1.5,.003),lm,.001); o.name='Repere%d'%k; o['x0']=k*gap
     if ex=='push_003':
         h=poses.STEP; box((-1.02,0,h-.03),(.42,.80,.06),mat('Assise',lin('8F88B8'),.6)[0],.016); box((-1.02,0,(h-.06)/2),(.37,.74,h-.06),mat('Caisse',lin('6F679A'),.6)[0],.012)
-    if ex=='pull_013':
+    if ex in('pull_013','pull_014'):
         box((.475,0,1.03),(.045,.86,2.06),mat('Porte',lin('6F679A'),.6)[0],.012); mt=mat('Poignee',lin('B9B2DA'),.35)[0]
         box((.425,0,1.07),(.06,.03,.03),mt,.008); box((.400,0,1.07),(.022,.15,.024),mt,.010)
-        o=box((0,0,0),(.034,.046,1),mat('Serviette',lin('D9D2EC'),.9)[0],.007); o.name='Serviette'
+        for nm in(('Serviette',) if ex=='pull_013' else ('Serviette_L','Serviette_R')): o=box((0,0,0),(.034,.046,1),mat('Serviette',lin('D9D2EC'),.9)[0],.007); o.name=nm
     if ex=='pull_015':
         wd=mat('Porte',lin('8F88B8'),.55)[0]
         for y in(-.262,.262): box((.075,y,1.06),(.09,.055,2.12),wd)
@@ -266,9 +283,8 @@ def setpose(ao,p,frame=None):
     if 'sol' in p:
         for o in bpy.data.objects:
             if o.name.startswith('Repere'): o.location.x=o['x0']-p['sol']-(p.get('pas',0) if p.get('miroir') else 0)
-    tw=bpy.data.objects.get('Serviette')
-    if tw:      # tendue entre la poignee et la main qui tire
-        sd='_L' if 'curl' in p.get('_L',{}) and p['_L']['curl']==88 else '_R'; g=J['wr']+(J['kn']-J['wr'])*1.0+np.array([0,-.7071,-.7071])*.028
+    for tw in [o for o in bpy.data.objects if o.name.startswith('Serviette')]:      # tendue entre la poignee et la main qui tire
+        sd=tw.name[-2:] if tw.name[-2:] in('_L','_R') else '_L' if 'curl' in p.get('_L',{}) and p['_L']['curl']==88 else '_R'; g=J['wr']+(J['kn']-J['wr'])*1.0+np.array([0,-.7071,-.7071])*.028
         if sd=='_R': g=g*np.array([1,-1,1])
         h=(M['hand'+sd]@np.append(g,1))[:3]; h0=np.array(poses.HANDLE); v=Vector(h-h0); q=v.to_track_quat('Z','Y')
         tw.rotation_mode='QUATERNION'; tw.rotation_quaternion=q; tw.location=Vector((h+h0)/2); tw.scale=(1,1,v.length+.03)

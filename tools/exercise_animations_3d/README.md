@@ -5,7 +5,7 @@ Ce dossier contient tout ce qui a servi à fabriquer les boucles animées de l'a
 Il est écrit pour qu'on puisse reprendre le travail à froid, par exemple dans une nouvelle
 conversation avec Claude : lui dire de **lire ce fichier en premier**.
 
-État au 29/12/2026 : **77 exercices animés sur 141** (73 mouvements + 4 copies). La liste de ce
+État au 29/12/2026 : **86 exercices animés sur 141** (82 mouvements + 4 copies). La liste de ce
 qui reste est en bas.
 
 ## Le principe
@@ -27,8 +27,8 @@ Le même personnage sert partout : changer son design dans `model.py`, ou une co
 
 | Fichier | Rôle |
 |---|---|
-| `models/workin_fit_character.blend` | Personnage complet, squelette, lumières, caméra et les 64 mouvements en actions. À ouvrir dans Blender. |
-| `models/workin_fit_character.glb` | Version allégée (62 000 faces) avec les 64 mouvements, pour un moteur 3D ou une visionneuse. |
+| `models/workin_fit_character.blend` | Personnage complet, squelette, lumières, caméra et les 82 mouvements en actions. À ouvrir dans Blender. |
+| `models/workin_fit_character.glb` | Version allégée (62 000 faces) avec les 82 mouvements, pour un moteur 3D ou une visionneuse. |
 | `model.py` → `char.npz` | Sculpture du personnage et données générées. |
 | `poses.py` | Tous les mouvements. |
 | `render.py` | Scène, matières, caméras, accessoires, registre des exercices (`EX` et `EX2`). |
@@ -38,9 +38,8 @@ Le même personnage sert partout : changer son design dans `model.py`, ou une co
 | `preview.sh`, `look.py`, `sheet.py` | Aperçus rapides, vues sous 3 angles, planche d'images. |
 
 Les `.blend` et `.glb` sont des **exports** : la source reste le Python. Une retouche faite dans
-Blender ne revient pas dans les scripts. Ils pèsent 24 Mo à eux deux :
-ne les régénérer qu'après plusieurs lots, pour ne pas gonfler l'historique git. Les 9 mouvements du
-lot du 29/12/2026 (`cardio_011` à `push_016`, en tête de `C`) n'y sont pas encore. Les accessoires (banc, mur, porte, tapis) sont créés par
+Blender ne revient pas dans les scripts. Ils pèsent 26 Mo à eux deux :
+ne les régénérer qu'après plusieurs lots, pour ne pas gonfler l'historique git. Les accessoires (banc, mur, porte, barre, tapis) sont créés par
 `render.py` selon l'exercice et ne sont pas dans ces deux fichiers.
 
 ## Installation
@@ -137,6 +136,11 @@ coordonnées gauches.** Fonctions utiles : `mir`, `swap`, `merge`, `foot`, `trun
   contre cuisse, 23 mm).
 - `poses.py` affiche 133 mm d'écart sur `burpee` : pieds en l'air pendant le saut arrière, invisible.
 
+- **Grosse tête, bras courts** : décoller du sol en L-sit ou descendre en équilibre ne passe pas à plat.
+  Les mains sont sur de petits blocs (`LSH`, `HSH`).
+- **Type `alt`** : l'image de départ sert aux deux côtés, donc `f(0)` doit être symétrique. Sinon le
+  personnage change de côté d'un coup.
+
 ## Copies
 
 Quatre exercices réutilisent un autre mouvement (`ALIAS`) : `cardio_012` ← `legs_002`,
@@ -144,22 +148,14 @@ Quatre exercices réutilisent un autre mouvement (`ALIAS`) : `cardio_012` ← `l
 
 ## Reste à animer
 
-En priorité, ceux cités dans `lib/data/preset_program_catalog.dart` (12, dont 3 activités de repos `rest_`) :
+Tous les exercices des programmes (`lib/data/preset_program_catalog.dart`) sont animés, sauf 3
+activités de repos :
 
-- `pull_011` Isometric Pull Hold
-- `pull_014` Towel Row
-- `pull_016` Australian Pull-up
-- `pull_017` Pull-up Negative
-- `pull_018` Reverse Fly
-- `pull_019` Wide Grip Inverted Row
-- `pull_020` Close Grip Inverted Row
-- `push_019` Handstand Push-up
-- `push_020` Dive Bomber Push-up
 - `rest_001` Meditation & Deep Breathing
 - `rest_002` Easy Jog / Brisk Walk
 - `rest_003` Full Body Mobility Flow
 
-Les autres (52) :
+Les autres, dans aucun programme (52) :
 
 - `cardio_003` Butt Kicks
 - `cardio_007` Tuck Jumps
