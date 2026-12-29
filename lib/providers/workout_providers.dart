@@ -399,13 +399,16 @@ final completedTodaySessionIdsProvider =
 // ===== STREAK =====
 
 /// Streak data derived from the user's workout history.
-/// Returns a map with keys: currentStreak, bestStreak, lastSevenDays.
+/// Returns a map with keys: currentStreak, bestStreak, currentWeekStreak,
+/// bestWeekStreak, lastSevenDays.
 final streakDataProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   final String? userId = ref.watch(currentUserIdProvider);
   if (userId == null) {
     return <String, dynamic>{
       'currentStreak': 0,
       'bestStreak': 0,
+      'currentWeekStreak': 0,
+      'bestWeekStreak': 0,
       'lastSevenDays': List<bool>.filled(7, false),
     };
   }

@@ -6,13 +6,18 @@ import 'package:workin_fit/core/theme/colors.dart';
 import 'package:workin_fit/providers/workout_providers.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Streak calendar — shows last 7 days
+// Streak calendar — streak in weeks, plus the last 7 days
 // ─────────────────────────────────────────────────────────────────────────────
 
 class StreakCalendar extends ConsumerWidget {
   final bool isFrench;
 
   const StreakCalendar({required this.isFrench, super.key});
+
+  String _weekUnit(int count) {
+    if (isFrench) return count > 1 ? 'semaines' : 'semaine';
+    return count == 1 ? 'week' : 'weeks';
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -25,8 +30,8 @@ class StreakCalendar extends ConsumerWidget {
       ),
       error: (_, __) => const SizedBox.shrink(),
       data: (data) {
-        final int currentStreak = (data['currentStreak'] as int?) ?? 0;
-        final int bestStreak = (data['bestStreak'] as int?) ?? 0;
+        final int currentStreak = (data['currentWeekStreak'] as int?) ?? 0;
+        final int bestStreak = (data['bestWeekStreak'] as int?) ?? 0;
         final List<bool> lastSevenDays =
             (data['lastSevenDays'] as List?)?.cast<bool>() ??
                 List<bool>.filled(7, false);
@@ -67,7 +72,7 @@ class StreakCalendar extends ConsumerWidget {
                           icon: Icons.local_fire_department_rounded,
                           iconColor: AppColors.warning,
                           value: '$currentStreak',
-                          unit: isFrench ? 'jours' : 'days',
+                          unit: _weekUnit(currentStreak),
                           label: isFrench ? 'Actuelle' : 'Current',
                         ),
                       ),
@@ -82,7 +87,7 @@ class StreakCalendar extends ConsumerWidget {
                           icon: Icons.emoji_events_rounded,
                           iconColor: AppColors.cornflowerBlue,
                           value: '$bestStreak',
-                          unit: isFrench ? 'jours' : 'days',
+                          unit: _weekUnit(bestStreak),
                           label: isFrench ? 'Record' : 'Best',
                         ),
                       ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:workin_fit/core/constants/app_constants.dart';
+import 'package:workin_fit/core/utils/week_streak.dart';
 import 'package:workin_fit/models/active_program_state.dart';
 import 'package:workin_fit/models/daily_challenge.dart';
 import 'package:workin_fit/models/session.dart';
@@ -921,6 +922,8 @@ class FirestoreService {
   /// Returns a map with:
   ///   - `currentStreak` (int)  – consecutive days ending today or yesterday
   ///   - `bestStreak`    (int)  – longest streak found in history
+  ///   - `currentWeekStreak` (int) – consecutive weeks with a workout
+  ///   - `bestWeekStreak`    (int) – longest run of such weeks
   ///   - `lastSevenDays` (List<bool>) – whether the user worked out each of the
   ///                                     last 7 days (index 0 = 6 days ago, 6 = today)
   Future<Map<String, dynamic>> getStreakData({required String userId}) async {
@@ -976,9 +979,16 @@ class FirestoreService {
       return workoutDays.contains(_toDateKey(day));
     });
 
+    final ({int current, int best}) weekStreak = computeWeekStreak(
+      workoutDays.map(DateTime.parse),
+      today,
+    );
+
     return <String, dynamic>{
       'currentStreak': currentStreak,
       'bestStreak': bestStreak,
+      'currentWeekStreak': weekStreak.current,
+      'bestWeekStreak': weekStreak.best,
       'lastSevenDays': lastSevenDays,
     };
   }
