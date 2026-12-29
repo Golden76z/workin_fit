@@ -71,6 +71,15 @@ EX2=dict( # fonction, camera, N, type : pp aller-retour | alt gauche puis droite
  core_020=(poses.updown,((2.0,3.5,1.10),(-.10,0,.30),54),36,'cyc'),
  push_006=(poses.pike,((1.9,3.6,1.15),(-.10,0,.49),48),20,'pp'),
  pull_013=(poses.onerow,((-2.5,3.75,1.7),(-.13,0,.93),41),18,'alt'),
+ cardio_011=(poses.fastfeet,((3.9,2.4,1.35),(-.02,0,.86),41),6,'half'),
+ core_017=(poses.lsit,((2.3,3.3,1.20),(.14,0,.48),47),18,'pp'),
+ legs_024=(poses.jtuck,((3.3,3.0,1.40),(-.03,0,1.08),32.5),34,'cyc'),
+ pull_005=(poses.wallangel,((4.1,1.9,1.55),(-.12,0,1.03),39),18,'pp'),
+ pull_010=(poses.wallslide,((-1.35,4.15,1.65),(.08,0,1.05),39),18,'pp'),
+ pull_006=(poses.yraise,((2.3,2.8,1.45),(-.05,0,.12),50),14,'pp'),
+ pull_007=(poses.traise,((2.3,2.8,1.45),(-.12,0,.12),50),14,'pp'),
+ pull_012=(poses.revwalk,((1.8,3.6,1.10),(-.08,0,.36),50),13,'half'),
+ push_016=(poses.pseudo,((2.0,3.5,1.10),(-.12,0,.30),56),20,'pp'),
  cardio_010=(poses.rope,((4.4,1.9,1.35),(0,0,.99),43),15,'cyc'))
 for k,(f,cam,N,ty) in EX2.items(): EX[k]=(f,[],[],cam,2*N-1 if ty=='alt' else 2*N if ty=='half' else N)
 _S=None
@@ -196,7 +205,7 @@ def build(ex,res,spp):
     def box(cn,sz,m,bev=.008):
         bpy.ops.mesh.primitive_cube_add(size=1,location=cn); o=bpy.context.object; o.scale=sz; bpy.ops.object.transform_apply(location=False,scale=True)
         bv=o.modifiers.new('b','BEVEL'); bv.width=bev; bv.segments=4; o.data.materials.append(m); o.data.shade_smooth(); return o
-    if ex in('push_008','core_001','legs_012','core_007','core_008','push_001','core_004','pull_001','core_002','core_003','core_009','core_012','core_018','core_020','push_006','push_005','push_009','push_011','legs_013','core_013','core_005','core_006','core_011','push_012','core_010','core_019','pull_003','pull_004','push_010','push_017','core_016','pull_009'): box((-.13,0,-.0065),((1.95 if ex not in EX2 else 2.15),(1.12 if ex in('push_005','push_009') else .78),.012),mat('Tapis',lin('4A3C8C'),.85)[0],.005)
+    if ex in('push_016','pull_006','pull_007','core_017','push_008','core_001','legs_012','core_007','core_008','push_001','core_004','pull_001','core_002','core_003','core_009','core_012','core_018','core_020','push_006','push_005','push_009','push_011','legs_013','core_013','core_005','core_006','core_011','push_012','core_010','core_019','pull_003','pull_004','push_010','push_017','core_016','pull_009'): box((-.13,0,-.0065),((1.95 if ex not in EX2 else 2.15),(1.12 if ex in('push_005','push_009') else .78),.012),mat('Tapis',lin('4A3C8C'),.85)[0],.005)
     if ex in('push_002','legs_020'):
         h,x0,dx=(.42,.40,.42) if ex=='push_002' else(poses.BOX,.215,.46); bm=mat('Caisse',lin('6F679A'),.6)[0]
         box((x0,0,h-.03),(dx,.80,.06),mat('Assise',lin('8F88B8'),.6)[0],.016); box((x0,0,(h-.06)/2),(dx-.05,.74,h-.06),bm,.012)
@@ -207,9 +216,13 @@ def build(ex,res,spp):
     if ex in('legs_004','push_013','push_014'):
         h,x0,dx=(.40,-.70,.44) if ex=='legs_004' else(poses.DIPH,-.505,.42)
         box((x0,0,h-.03),(dx,.80,.06),mat('Assise',lin('8F88B8'),.6)[0],.016); box((x0,0,(h-.06)/2),(dx-.05,.74,h-.06),mat('Caisse',lin('6F679A'),.6)[0],.012)
+    if ex=='pull_005': box((poses.WX-.025,0,1.15),(.05,1.9,2.3),mat('Mur',lin('4B4275'),.8)[0],.012)
+    if ex=='pull_010': box((poses.WF+.032,0,1.15),(.05,1.05,2.3),mat('Mur',lin('4B4275'),.8)[0],.012)
+    if ex=='core_017':
+        for y in(-.280,.280): box((.045,y,poses.LSH/2),(.24,.10,poses.LSH),mat('Appui',lin('8F88B8'),.6)[0],.014)
     if ex=='legs_025': box((-.425,0,1.0),(.05,1.5,2.0),mat('Mur',lin('4B4275'),.8)[0],.012)
-    if ex in('legs_007','core_014','core_015'):
-        gap=poses.STR/2 if ex=='legs_007' else poses.PAS*2
+    if ex in('legs_007','core_014','core_015','pull_012'):
+        gap=poses.STR/2 if ex=='legs_007' else poses.PW*4 if ex=='pull_012' else poses.PAS*2
         lm,b=mat('Repere',lin('6A55B5'),.8); fade(lm,b,.5,1.7)
         for k in range(-7,9):
             o=box((k*gap,0,.0),(.022,1.5,.003),lm,.001); o.name='Repere%d'%k; o['x0']=k*gap

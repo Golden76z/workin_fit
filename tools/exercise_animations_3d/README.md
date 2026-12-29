@@ -5,7 +5,7 @@ Ce dossier contient tout ce qui a servi à fabriquer les boucles animées de l'a
 Il est écrit pour qu'on puisse reprendre le travail à froid, par exemple dans une nouvelle
 conversation avec Claude : lui dire de **lire ce fichier en premier**.
 
-État au 29/12/2026 : **68 exercices animés sur 141** (64 mouvements + 4 copies). La liste de ce
+État au 29/12/2026 : **77 exercices animés sur 141** (73 mouvements + 4 copies). La liste de ce
 qui reste est en bas.
 
 ## Le principe
@@ -38,7 +38,9 @@ Le même personnage sert partout : changer son design dans `model.py`, ou une co
 | `preview.sh`, `look.py`, `sheet.py` | Aperçus rapides, vues sous 3 angles, planche d'images. |
 
 Les `.blend` et `.glb` sont des **exports** : la source reste le Python. Une retouche faite dans
-Blender ne revient pas dans les scripts. Les accessoires (banc, mur, porte, tapis) sont créés par
+Blender ne revient pas dans les scripts. Ils pèsent 24 Mo à eux deux :
+ne les régénérer qu'après plusieurs lots, pour ne pas gonfler l'historique git. Les 9 mouvements du
+lot du 29/12/2026 (`cardio_011` à `push_016`, en tête de `C`) n'y sont pas encore. Les accessoires (banc, mur, porte, tapis) sont créés par
 `render.py` selon l'exercice et ne sont pas dans ces deux fichiers.
 
 ## Installation
@@ -141,28 +143,22 @@ Quatre exercices réutilisent un autre mouvement (`ALIAS`) : `cardio_012` ← `l
 
 ## Reste à animer
 
-En priorité, ceux cités dans `lib/data/preset_program_catalog.dart` (18) :
+En priorité, ceux cités dans `lib/data/preset_program_catalog.dart` (12, dont 3 activités de repos `rest_`) :
 
-- `cardio_011` Fast Feet
-- `core_017` L-Sit
-- `legs_024` Jump Squat to Tuck
-- `pull_005` Wall Angels
-- `pull_006` Prone Y Raise
-- `pull_007` Prone T Raise
-- `pull_010` Scapular Wall Slides
 - `pull_011` Isometric Pull Hold
-- `pull_012` Reverse Plank Walk
 - `pull_014` Towel Row
 - `pull_016` Australian Pull-up
 - `pull_017` Pull-up Negative
 - `pull_018` Reverse Fly
 - `pull_019` Wide Grip Inverted Row
 - `pull_020` Close Grip Inverted Row
-- `push_016` Pseudo Planche Push-up
 - `push_019` Handstand Push-up
 - `push_020` Dive Bomber Push-up
+- `rest_001` Meditation & Deep Breathing
+- `rest_002` Easy Jog / Brisk Walk
+- `rest_003` Full Body Mobility Flow
 
-Les autres (55) :
+Les autres (52) :
 
 - `cardio_003` Butt Kicks
 - `cardio_007` Tuck Jumps
@@ -216,6 +212,3 @@ Les autres (55) :
 - `push_025` Prone I Raise
 - `push_027` Body Saw
 - `push_029` Typewriter Push-up
-- `rest_001` Meditation & Deep Breathing
-- `rest_002` Easy Jog / Brisk Walk
-- `rest_003` Full Body Mobility Flow

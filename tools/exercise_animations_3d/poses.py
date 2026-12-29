@@ -519,10 +519,51 @@ def revplank(s):
 onerow.th=24.0
 for _ in range(30):
     _q=onerow(0); onerow.th+=60*(.522-np.linalg.norm(trunk(_q)[0]+Ry(-onerow.th)@A(0,.03,0)-_q['_L']['wr']))
+# ---------- lot 7
+def fastfeet(t):                   # demi-cycle : le pied gauche se leve, le droit est au sol
+    m=np.sin(np.pi*t); p=dict(pelvis=A(-.135,-.014*m,.785+.010*m),RP=Ry(22)@Rz(-3*m),RC=Ry(28)@Rz(4*m),RH=Ry(8)); s1,s2,_,_=trunk(p)
+    a=foot((.105,.150,.030),14,6); b=foot((.095,.150,.030+.125*m),14+16*m,6); b['toe']*=1-.6*m
+    return merge(p,_L=dict(b,knp=A(1,.16,0),**_run(p,s1,12-34*m,86,.24)),_R=dict(a,knp=A(1,.16,0),**_run(p,mir(s2),12+34*m,86,.24)))
+LSH=.20                            # hauteur des appuis du L-sit
+def lsit(s):
+    k=ease(s); p=dict(pelvis=A(-.02,0,lerp(.150,.268,k)),pp=lerp(-3,1,k),pc=lerp(4,9,k),ph=lerp(4,2,k)); hip=p['pelvis']+Ry(p['pp'])@A(0,.095,-.04); z=lerp(.106,.268,k); an=hip+n(A(np.sqrt(1-((z-hip[2])/LEG)**2),0,(z-hip[2])/LEG))*LEG*.996; an[1]=.080; c=n(an-hip)
+    return dict(p,wr=A(.015,.280,LSH+.0215),elp=A(-1,.35,.1),hd=A(1,.04,0),pn=A(0,0,-1),curl=4,clav=(0,0,lerp(.012,-.012,k)),ank=an,knp=A(-.1,.03,1),**_shin(A(c[0],0,c[2]),lerp(.20,.62,k)))
+def jtuck(t):                      # squat saute, genoux a la poitrine au sommet
+    p=jsquat(t); a=np.clip((t-.52)/.28,0,1); m=ease(np.clip(np.sin(np.pi*a)*1.12,0,1))
+    if m<=0: return p
+    p=dict(p); p['pelvis']=p['pelvis']+A(-.03*m,0,.13*m); p['pp']=lerp(p['pp'],4,m); p['pc']=lerp(p['pc'],30,m); p['ph']=lerp(p['ph'],10,m); hip=p['pelvis']+Ry(p['pp'])@A(0,.095,-.04)
+    h,b=np.radians(lerp(10,121,m)),np.radians(lerp(-8,-12,m)-30*np.sin(np.pi*m)); c=A(np.sin(b),0,-np.cos(b)); an=hip+A(np.sin(h),.05,-np.cos(h))*TH_+c*SH_; an[1]=lerp(p['ank'][1],.135,m); f=_shin(c,.45); w=min(1,m*1.6)
+    p.update(ank=lerp(p['ank'],an,w),knp=n(lerp(A(1,.40,0),A(1,.16,.3),m)),fd=n(lerp(p['fd'],f['fd'],w)),fup=n(lerp(p['fup'],f['fup'],w)),toe=p['toe']*(1-w)); r=_arms(p,44,38,.34); g=np.radians
+    u0=trunk(p)[0]; p.update(wr=lerp(jsquat(t)['wr']+p['pelvis']-jsquat(t)['pelvis'],r['wr'],m),elp=n(lerp(p['elp'],r['elp']+A(0,.5,0),m)),hd=n(lerp(p['hd'],r['hd'],m)))
+    return p
+def _side(sh,g,b,x):               # bras dans un plan frontal : g = angle humerus (0 bas, 180 haut), b = angle avant-bras
+    g,b=np.radians(g),np.radians(b); u,v=n(A(x,np.sin(g),-np.cos(g))),n(A(0,np.sin(b),-np.cos(b))); return dict(wr=sh+u*UA+v*FA,elp=n(u-v*(u@v)),hd=v)
+WX=-.40                            # face du mur derriere le dos
+def wallangel(s):
+    k=ease(s); p=dict(pelvis=A(WX+.150,0,.905),pp=-1,pc=0,ph=0); sh=trunk(p)[0]
+    return dict(p,**_side(sh,lerp(66,146,k),lerp(172,170,k),-.20),pn=A(1,0,0),curl=6,ank=A(WX+.245,.115,AZ),knp=A(1,.10,0),fd=A(1,.08,0),fup=A(0,0,1))
+WF=.285                            # face du mur devant
+def wallslide(s):
+    k=ease(s); p=dict(pelvis=A(-.005,0,.925),pp=5,pc=6,ph=lerp(0,-8,k)); sh=trunk(p)[0]; x=WF-.050; dy=lerp(.010,.055,k); dx=x-sh[0]; h=np.sqrt(UA**2-dx*dx-dy*dy); el=sh+A(dx,dy,lerp(-h,h,k)); d2=(sh+A(dx,dy,0))-sh
+    a=lerp(-1,1,k)*np.arcsin(h/UA); r=np.hypot(dx,dy); dz=UA*np.sin(a); lx=dx; ly=np.sqrt(max(0,UA**2-dz*dz-dx*dx)); el=sh+A(lx,lerp(1,.75,k)*ly,dz); v=n(A(0,lerp(.02,.16,k),1)); wr=el+v*FA
+    return dict(p,wr=wr,elp=n(el-(sh+wr)/2),hd=v,pn=A(1,0,0),curl=2,ank=A(-.115,.105,AZ),knp=A(1,.06,0),fd=A(1,.05,0),fup=A(0,0,1))
+def _raise(s,u,lo,hi):             # sur le ventre : bras du sol vers le haut, dans la direction u
+    k=ease(s); p=_prone(lerp(0,6,k)); sh=trunk(p)[0]; d=np.array(u,D); z0=(lo-sh[2])/(UA+FA); d[2]=lerp(z0,hi,k); return dict(p,**_flat(sh,d,A(u[0],u[1],d[2]),A(0,0,-1)))
+def yraise(s): return _raise(s,(.80,.60,0),.058,.23)
+def traise(s): return _raise(s,(.02,1,0),.058,.19)
+PW=.10
+def revwalk(t):                    # demi-cycle : main gauche + pied droit reculent (vers la tete)
+    w=ease(t)*.6+t*.4; st=PW*(w-.5); pl=PW*(t-.5); q=np.cos(np.pi*t); T=A(-.700,0,.549); b=np.radians(12.5); pit=-(90-np.degrees(b)); p=dict(pelvis=A(0,0,0),RP=Ry(pit-1)@Rz(-2.5*q),RC=Ry(pit)@Rz(2*q),RH=Ry(pit+8)); mid=lambda: (trunk(p)[0]+trunk(p)[1])/2
+    p['pelvis']=T-mid(); l=np.sin(np.pi*t); hx,fx=-.700,.500; o={}
+    for sd,h,f,lh,lf in(('_L',hx-st,fx+pl,.042*l,0),('_R',hx+pl,fx-st,0,.045*l)):
+        an=A(f,.095,.106+lf); hip=p['pelvis']+p['RP']@A(0,.095 if sd=='_L' else -.095,-.04); hip=hip if sd=='_L' else mir(hip); c=n(an-hip); o[sd]=dict(wr=A(h,.215,.0215+lh),ank=an,**_shin(A(c[0],0,c[2]),.20))
+    return merge(dict(p,sol=-PW*t,pas=-PW,elp=A(-1,.35,.1),hd=A(1,.12,0),pn=A(0,0,-1),curl=0,knp=A(.1,.02,1)),**o)
+def pseudo(s):                     # mains a hauteur de taille, epaules en avant des mains
+    k=ease(s); return dict(_plk((-.99,.085,.030),lerp(14.4,3.0,k)),wr=A(.180,.262,.0215),hd=A(.55,.84,0),elp=A(-1,.55,.35),clav=(lerp(.012,-.02,k),0,0))
 if __name__=='__main__':
     print('inclinaison rowing',onerow.th)
     TS={'tappush':range(32),'burpee':range(31),'ytw':np.linspace(0,2,25)}
-    for fn in(pistol,skatersq,sldl,cossack,hindu,clap,bear,crab,wipers,revplank,dipsd,tappush,vup,sidelift,burpee,star,skater,wallpulse,snowangel,ytw,calf,calf1,walklunge,jumplunge,bulgarian,russian,flutter,toetouch,dips,boxing,decline,widepush,archer,spider,sumo,jsquat,sidelunge,bridge1,pjack,hiknees,sideplank,climber,hollow,revcrunch,dog,pike,updown,onerow,lunge,bridge,pushfull,pushinc,deadbug,birddog,dance,rope,bicycle,invrow,stepup):
+    for fn in(fastfeet,lsit,jtuck,wallangel,wallslide,yraise,traise,revwalk,pseudo,pistol,skatersq,sldl,cossack,hindu,clap,bear,crab,wipers,revplank,dipsd,tappush,vup,sidelift,burpee,star,skater,wallpulse,snowangel,ytw,calf,calf1,walklunge,jumplunge,bulgarian,russian,flutter,toetouch,dips,boxing,decline,widepush,archer,spider,sumo,jsquat,sidelunge,bridge1,pjack,hiknees,sideplank,climber,hollow,revcrunch,dog,pike,updown,onerow,lunge,bridge,pushfull,pushinc,deadbug,birddog,dance,rope,bicycle,invrow,stepup):
         bad=0; zmin=9; wz=9
         for s in TS.get(fn.__name__,np.linspace(0,1,25)):
             q=fn(s); M,i=solve(q)
