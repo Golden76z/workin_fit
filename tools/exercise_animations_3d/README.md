@@ -34,7 +34,7 @@ Le même personnage sert partout : changer son design dans `model.py`, ou une co
 | `render.py` | Scène, matières, caméras, accessoires, registre des exercices (`EX` et `EX2`). |
 | `assemble.py` | Rythme de chaque exercice (`C`, `SEQ`), copies (`ALIAS`), écriture des WebP. |
 | `export_models.py` | Régénère le `.blend` et le `.glb`. |
-| `audit.py`, `collide.py` | Contrôles : passage sous le sol, membres qui se traversent. |
+| `audit.py`, `collide.py`, `continuity.py` | Contrôles : passage sous le sol, membres qui se traversent, à-coups. |
 | `preview.sh`, `look.py`, `sheet.py` | Aperçus rapides, vues sous 3 angles, planche d'images. |
 
 Les `.blend` et `.glb` sont des **exports** : la source reste le Python. Une retouche faite dans
@@ -63,6 +63,7 @@ ignorés par git.
 python3 poses.py                        # écarts de cinématique inverse, en mm
 python3 audit.py core_016               # parties du corps sous le sol
 python3 collide.py core_016             # membres qui se traversent
+python3 continuity.py core_016          # à-coups entre deux images (viser moins de 35 cm et 45 degrés)
 python3 look.py core_016 0,9,18         # 3 angles par image -> preview/look/
 python3 render.py core_016 mix full     # rendu final (15 à 25 s par image sur 2 cœurs)
 python3 render.py core_016 mix =3,4     # ne refaire que les images 3 et 4
@@ -125,7 +126,7 @@ coordonnées gauches.** Fonctions utiles : `mir`, `swap`, `merge`, `foot`, `trun
 ## Pièges déjà rencontrés
 
 - **Juger en grand et sous plusieurs angles.** Des membres qui se traversent ne se voient pas sur
-  une vignette. Lancer `audit.py` et `collide.py` avant chaque rendu final.
+  une vignette. Lancer `audit.py`, `collide.py` et `continuity.py` avant chaque rendu final.
 - **Sens de rotation, allongé sur le dos** : `Ry(-90) @ Rz(+a)` fait rouler le bassin vers +Y, la
   gauche. Une erreur de signe sur les essuie-glaces tournait le bassin à l'opposé des jambes.
 - **Bras tordus** : la rotation de l'humérus est répartie sur deux os (`uarm`, `uarm2`), pareil pour

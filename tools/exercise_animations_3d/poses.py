@@ -529,7 +529,7 @@ def lsit(s):
     k=ease(s); p=dict(pelvis=A(-.02,0,lerp(.150,.268,k)),pp=lerp(-3,1,k),pc=lerp(4,9,k),ph=lerp(4,2,k)); hip=p['pelvis']+Ry(p['pp'])@A(0,.095,-.04); z=lerp(.106,.268,k); an=hip+n(A(np.sqrt(1-((z-hip[2])/LEG)**2),0,(z-hip[2])/LEG))*LEG*.996; an[1]=.080; c=n(an-hip)
     return dict(p,wr=A(.015,.280,LSH+.0215),elp=A(-1,.35,.1),hd=A(1,.04,0),pn=A(0,0,-1),curl=4,clav=(0,0,lerp(.012,-.012,k)),ank=an,knp=A(-.1,.03,1),**_shin(A(c[0],0,c[2]),lerp(.20,.62,k)))
 def jtuck(t):                      # squat saute, genoux a la poitrine au sommet
-    p=jsquat(t); a=np.clip((t-.52)/.28,0,1); m=ease(np.clip(np.sin(np.pi*a)*1.12,0,1))
+    t=float(np.interp(t,(0,.42,.82,1),(0,.52,.80,1))); p=jsquat(t); a=np.clip((t-.52)/.28,0,1); m=np.sin(np.pi*a)**2      # plus d'images en l'air
     if m<=0: return p
     p=dict(p); p['pelvis']=p['pelvis']+A(-.03*m,0,.13*m); p['pp']=lerp(p['pp'],4,m); p['pc']=lerp(p['pc'],30,m); p['ph']=lerp(p['ph'],10,m); hip=p['pelvis']+Ry(p['pp'])@A(0,.095,-.04)
     h,b=np.radians(lerp(10,121,m)),np.radians(lerp(-8,-12,m)-30*np.sin(np.pi*m)); c=A(np.sin(b),0,-np.cos(b)); an=hip+A(np.sin(h),.05,-np.cos(h))*TH_+c*SH_; an[1]=lerp(p['ank'][1],.135,m); f=_shin(c,.45); w=min(1,m*1.6)

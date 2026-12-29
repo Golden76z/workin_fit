@@ -4,7 +4,7 @@ usage : python3 assemble.py [--gif] <ex> [ex...] | all"""
 import subprocess,os,shutil,sys
 from PIL import Image
 # id : (nom, N, type, pause debut, pause fin, ms par image)
-C=dict(cardio_011=('Pieds rapides',12,'cyc',0,0,38),core_017=('L-sit',18,'pp',4,16,50),legs_024=('Squat saute genoux poitrine',34,'cyc',0,0,48),pull_005=('Anges au mur',18,'pp',4,6,60),
+C=dict(cardio_011=('Pieds rapides',12,'cyc',0,0,38),core_017=('L-sit',18,'pp',4,16,50),legs_024=('Squat saute genoux poitrine',42,'cyc',0,0,42),pull_005=('Anges au mur',18,'pp',4,6,60),
  pull_010=('Glissades au mur',18,'pp',4,6,60),pull_006=('Elevations en Y',14,'pp',4,9,55),pull_007=('Elevations en T',14,'pp',4,9,55),pull_012=('Marche en planche inversee',26,'cyc',0,0,55),push_016=('Pompes pseudo planche',20,'pp',5,3,48),
  legs_001=('Squat',26,'pp',8,5,40),pull_015=('Rowing encadrement de porte',26,'pp',6,6,40),core_001=('Planche',24,'pp',0,0,70),
  push_008=('Pompes sur les genoux',24,'pp',6,3,40),cardio_001=('Jumping jacks',12,'pp',1,1,40),legs_006=('Fente arriere',17,'alt',4,5,50),legs_012=('Pont fessier',20,'pp',4,9,45),push_002=('Pompes inclinees',22,'pp',5,3,40),core_007=('Dead bug',16,'alt',3,7,55),
